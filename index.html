@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Weather Dashboard</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+
+height:100vh;
+
+display:flex;
+
+justify-content:center;
+
+align-items:center;
+
+background:linear-gradient(135deg,#0f172a,#1e3a8a,#7e22ce);
+
+}
+
+
+.container{
+
+width:400px;
+
+padding:30px;
+
+border-radius:20px;
+
+background:rgba(255,255,255,.08);
+
+backdrop-filter:blur(15px);
+
+color:white;
+
+text-align:center;
+
+box-shadow:0 0 20px rgba(0,0,0,.3);
+
+}
+
+
+input{
+
+width:100%;
+
+padding:12px;
+
+margin-top:15px;
+
+border:none;
+
+outline:none;
+
+border-radius:25px;
+
+}
+
+
+button{
+
+margin-top:15px;
+
+padding:12px 25px;
+
+border:none;
+
+border-radius:25px;
+
+cursor:pointer;
+
+font-size:16px;
+
+font-weight:bold;
+
+color:white;
+
+background:linear-gradient(45deg,#2563eb,#9333ea);
+
+}
+
+
+button:hover{
+
+opacity:.9;
+
+}
+
+
+.card{
+
+margin-top:25px;
+
+display:none;
+
+}
+
+
+p{
+
+margin-top:10px;
+
+font-size:18px;
+
+}
+
+.error{
+
+color:#ff6b6b;
+
+margin-top:15px;
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="container">
+
+<h1>🌎 Weather Dashboard</h1>
+
+<input id="city"
+
+placeholder="Enter city name">
+
+
+<button onclick="getWeather()">
+
+Search
+
+</button>
+
+
+<div class="card"
+
+id="card">
+
+
+<h2 id="name"></h2>
+
+<p id="temp"></p>
+
+<p id="wind"></p>
+
+<p id="humidity"></p>
+
+
+</div>
+
+
+<div class="error"
+
+id="error">
+
+</div>
+
+
+</div>
+
+
+
+<script>
+
+
+async function getWeather(){
+
+
+let city=
+
+document.getElementById(
+
+"city"
+
+).value;
+
+
+let error=
+
+document.getElementById(
+
+"error"
+
+);
+
+
+let card=
+
+document.getElementById(
+
+"card"
+
+);
+
+
+error.innerHTML="";
+
+card.style.display="none";
+
+
+try{
+
+
+let geo=
+
+await fetch(
+
+`https://geocoding-api.open-meteo.com/v1/search?name=${city}&count=1`
+
+);
+
+
+let geoData=
+
+await geo.json();
+
+
+
+if(!geoData.results){
+
+throw new Error(
+
+"City not found"
+
+);
+
+}
+
+
+let lat=
+
+geoData.results[0].latitude;
+
+
+let lon=
+
+geoData.results[0].longitude;
+
+
+
+let weather=
+
+await fetch(
+
+`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,wind_speed_10m`
+
+);
+
+
+let data=
+
+await weather.json();
+
+
+
+document.getElementById(
+
+"name"
+
+).innerHTML=
+
+geoData.results[0].name;
+
+
+
+document.getElementById(
+
+"temp"
+
+).innerHTML=
+
+"🌡️ Temperature : "
+
++data.current.temperature_2m+
+
+" °C";
+
+
+document.getElementById(
+
+"humidity"
+
+).innerHTML=
+
+"💧 Humidity : "
+
++data.current.relative_humidity_2m+
+
+"%";
+
+
+document.getElementById(
+
+"wind"
+
+).innerHTML=
+
+"🌬️ Wind Speed : "
+
++data.current.wind_speed_10m+
+
+" km/h";
+
+
+card.style.display="block";
+
+
+}
+
+catch(e){
+
+
+error.innerHTML=
+
+e.message;
+
+
+}
+
+
+}
+
+
+</script>
+
+</body>
+</html>
